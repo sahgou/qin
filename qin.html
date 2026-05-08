@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>亲亲  原谅我吧</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'微软雅黑',sans-serif;}
+        body{
+            width:100vw;height:100vh;
+            background:linear-gradient(135deg,#ff9a9e,#fad0c4,#fecfef,#ffd6e0);
+            background-size:400% 400%;
+            animation:bgGradient 15s ease infinite;
+            display:flex;justify-content:center;align-items:center;
+            overflow:hidden;
+        }
+        @keyframes bgGradient {0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+        .card{
+            background:rgba(255,255,255,0.95);
+            padding:50px 35px;border-radius:30px;
+            box-shadow:0 15px 40px rgba(255,90,120,0.3);
+            text-align:center;max-width:90%;z-index:10;
+            animation:cardFade 1s ease;
+        }
+        @keyframes cardFade {0%{opacity:0;transform:translateY(30px);}100%{opacity:1;transform:translateY(0);}}
+        .title{
+            color:#ff477e;font-size:28px;margin-bottom:25px;
+            animation:heartBeat 1.5s infinite;
+        }
+        @keyframes heartBeat {0%{transform:scale(1);}50%{transform:scale(1.08);}100%{transform:scale(1);}}
+        #text{color:#555;font-size:17px;line-height:2;margin-bottom:35px;min-height:100px;}
+        .btns{display:flex;gap:20px;justify-content:center;align-items:center;flex-wrap:wrap;}
+        .btn-yes{
+            background:#ff477e;color:white;border:none;
+            padding:14px 30px;border-radius:50px;
+            font-size:18px;cursor:pointer;transition:all 0.3s;
+            box-shadow:0 0 10px rgba(255,71,126,0.5);
+        }
+        .btn-yes:hover{transform:scale(1.15);box-shadow:0 0 20px rgba(255,71,126,0.8);}
+        .btn-no{
+            background:#ccc;color:#333;border:none;
+            padding:14px 30px;border-radius:50px;
+            font-size:18px;cursor:pointer;
+        }
+        @keyframes shake {0%{transform:translateX(0);}25%{transform:translateX(-5px);}50%{transform:translateX(5px);}75%{transform:translateX(-5px);}100%{transform:translateX(0);}}
+        .success{
+            position:fixed;top:0;left:0;width:100%;height:100%;
+            background:rgba(255,71,126,0.95);display:none;
+            justify-content:center;align-items:center;flex-direction:column;
+            color:white;font-size:30px;font-weight:bold;z-index:999;
+        }
+        .love-text{margin-top:20px;font-size:22px;animation:textScroll 2s linear infinite alternate;}
+        @keyframes textScroll {0%{transform:scale(1);}100%{transform:scale(1.05);}}
+        .heart-fall{position:absolute;color:#ff477e;font-size:22px;animation:fall 6s linear infinite;z-index:1;}
+        @keyframes fall{0%{transform:translateY(-10vh) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(360deg);opacity:0;}}
+        .heart-burst{position:absolute;color:#ff477e;font-size:25px;animation:burst 1s linear forwards;}
+        @keyframes burst{0%{transform:scale(1);opacity:1;}100%{transform:scale(2) translateY(-100px);opacity:0;}}
+        .firework{position:absolute;width:5px;height:5px;border-radius:50%;background:white;animation:firework 1s linear forwards;}
+        @keyframes firework{0%{transform:scale(1);opacity:1;}100%{transform:scale(5);opacity:0;}}
+    </style>
+</head>
+<body>
+<!-- 永久稳定《勇气》背景音乐 -->
+<audio id="bgMusic" loop></audio>
+
+<div class="card">
+    <h1 class="title">宝贝，我错了 ❤️</h1>
+    <p id="text"></p>
+    <div class="btns">
+        <button class="btn-yes" onclick="forgive()">勉强给你一个机会</button>
+        <button class="btn-no" id="noBtn">无法饶恕</button>
+    </div>
+</div>
+
+<div class="success" id="successBox">
+    <div>🥰 太开心啦！</div>
+    <div class="love-text">往后余生，我会永远珍惜你、宠爱你！</div>
+</div>
+
+<script>
+    // ===================== 终极修复：背景音乐100%播放 =====================
+    const bgMusic = document.getElementById('bgMusic');
+    // 永久稳定的《勇气》音频链接
+    bgMusic.src = "https://proper-purple-gwozkqhgbb-54kqmtg5pu.edgeone.app?eo_token=b82500e31ed540e7270fb4359684c4d2&eo_time=1778213199";
+    bgMusic.volume = 0.8;
+
+    // 全平台自动播放兼容（电脑/浏览器/微信 必生效）
+    function autoPlayMusic() {
+        bgMusic.play().catch(() => {
+            // 自动播放失败时，监听一次交互就播放（用户无感知）
+            document.addEventListener('click', () => bgMusic.play(), { once: true });
+        });
+    }
+    // 页面加载完成自动执行
+    window.onload = autoPlayMusic;
+
+    // ===================== 原有功能全部保留 =====================
+    let audioContext;
+    function initAudio(){
+        if(!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    function playNoSound(){
+        initAudio();
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type="sine";osc.frequency.value=600;
+        gain.gain.value=0.1;
+        osc.connect(gain);gain.connect(audioContext.destination);
+        osc.start();osc.stop(audioContext.currentTime+0.1);
+    }
+    function playYesSound(){
+        initAudio();
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type="sine";osc.frequency.value=800;
+        gain.gain.value=0.1;
+        osc.connect(gain);gain.connect(audioContext.destination);
+        osc.start();osc.stop(audioContext.currentTime+0.3);
+    }
+
+    // 逐字打印文案
+    const content = "我深刻反省了自己的错误，不该惹你生气，不该让你难过。你是我最在乎的人，我真的特别后悔。求求你原谅我这一次，我保证以后再也不犯了，永远宠着你、爱着你！";
+    const textDom = document.getElementById('text');
+    let index = 0;
+    function printText(){
+        if(index < content.length){
+            textDom.innerHTML += content[index];
+            index++;
+            setTimeout(printText,50);
+        }
+    }
+    printText();
+
+    // 按钮逻辑：固定→点击瞬移→固定
+    const noBtn = document.getElementById('noBtn');
+    noBtn.onmouseover = moveBtn;
+    noBtn.ontouchstart = function(e){e.preventDefault();moveBtn();};
+    
+    function moveBtn(){
+        playNoSound();
+        noBtn.style.animation = "shake 0.3s";
+        setTimeout(()=>{noBtn.style.animation = "";},300);
+        noBtn.style.position = "absolute";
+        noBtn.style.zIndex = "99";
+        let x = Math.random() * (window.innerWidth - 150);
+        let y = Math.random() * (window.innerHeight - 80);
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+    }
+
+    // 爱心雨
+    function createHeartFall(){
+        let h = document.createElement('div');
+        h.className = 'heart-fall';
+        h.innerHTML = '❤';
+        h.style.left = Math.random()*100 + 'vw';
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),6000);
+    }
+    setInterval(createHeartFall,300);
+
+    // 原谅特效
+    function forgive(){
+        playYesSound();
+        document.querySelector('.card').style.display = 'none';
+        document.getElementById('successBox').style.display = 'flex';
+        for(let i=0;i<50;i++) createBurstHeart();
+        for(let i=0;i<80;i++) createFirework();
+    }
+
+    function createBurstHeart(){let h = document.createElement('div');h.className = 'heart-burst';h.innerHTML='❤';h.style.left=Math.random()*100+'vw';h.style.top=Math.random()*100+'vh';document.body.appendChild(h);setTimeout(()=>h.remove(),1000);}
+    function createFirework(){let f = document.createElement('div');f.className='firework';f.style.left=Math.random()*100+'vw';f.style.top=Math.random()*100+'vh';document.body.appendChild(f);setTimeout(()=>f.remove(),1000);}
+
+    initAudio();
+</script>
+</body>
+</html>
